@@ -18,8 +18,6 @@ A labor során érintett témák:
 * `MapKit`
 * Hálózati kommunikáció
 
-Az alkalmazást `Xcode 11`-zel, `Swift 4.2`-ben, `iOS 11` minimális operációs rendszer verzióval fogjuk elkészíteni.
-
 ## 1. Mac billentyűzet <a id="billentyuzet"></a>
 Mac-ekhez külön Apple billentyűzetek léteznek, melyeken némiképp különbözőek a funkcióbillentyűk, és található rajtuk néhány extra gomb. Ezeken túl azonban a billentyűkiosztás megegyezik a standard PC-s billentyűzetekkel. A laborokban PC-s billentyűzetek vannak rákötve a Mac-ekre, melyeken elérhető minden szükséges gomb, azonban van néhány eltérés a Windowsos használathoz képest.
 

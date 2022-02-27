@@ -13,6 +13,8 @@ A labor során érintett témák:
 
 Az alkalmazást `Xcode 13`-mal, `Swift 5`-ben, `iOS 15` minimális operációs rendszer verzióval fogjuk elkészíteni.
 
+[A res mappa](res.zip) itt érhető el.
+
 ## Az alkalmazás elkészítésének lépései
 
 ### Bejelentkezési képernyő létrehozása

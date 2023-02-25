@@ -371,7 +371,7 @@ Az üzenetek letöltéséhez az `URLSession`  API-t fogjuk használni.
 func downloadUsers() {
     let sessionConfig = URLSessionConfiguration.default
     let session = URLSession(configuration: sessionConfig, delegate: nil, delegateQueue: OperationQueue.main)
-    let url = URL(string: "https://meetworld.getsandbox.com/users")!
+    let url = URL(string: "http://13.74.10.16/igniter/Messages")!
     let dataTask = session.dataTask(with: url) { data, _, _ in
         if let data = data, let receivedString = String(data: data, encoding: .utf8) {
             print("Data received \(receivedString)")
@@ -668,7 +668,7 @@ func update(user: User, completion: @escaping (UpdateResponse) -> Void) {
 
     let sessionConfig = URLSessionConfiguration.default
     let session = URLSession(configuration: sessionConfig, delegate: nil, delegateQueue: .main)
-    let url = URL(string: "https://meetworld.getsandbox.com/updateuser")!
+    let url = URL(string: "http://13.74.10.16/igniter/Messages/updateuser")!
     var request = URLRequest(url: url)
     request.httpMethod = "POST"
     request.httpBody = jsonData

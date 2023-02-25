@@ -52,7 +52,7 @@ A legfontosabb különbség, hogy Mac-en `Command` (`⌘`) gomb van Windows gomb
 
 **HTTP művelet:** `POST`
 
-**URI:** `http://meetworld.getsandbox.com/updateuser`
+**URI:** `http://13.74.10.16/igniter/Messages`
 
 **Kérés (elküldött üzenet tartalma):**
 
@@ -78,7 +78,7 @@ A legfontosabb különbség, hogy Mac-en `Command` (`⌘`) gomb van Windows gomb
 
 **HTTP művelet:** `GET`
 
-**URI:** `http://meetworld.getsandbox.com/users`
+**URI:** `http://13.74.10.16/igniter/Messages/updateuser`
 
 **Válasz:**
 

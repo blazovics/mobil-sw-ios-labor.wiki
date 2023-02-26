@@ -713,3 +713,107 @@ override func collectionView(_ collectionView: UICollectionView, cellForItemAt i
 ```
 
 > Teszteljük az alkalmazást!
+
+### Fiók törlése képernyő
+Készítsünk egy új nézetet, amin a felhasználó törölheti a fiókját, és ezzel minden adatát. Ezt a képernyőt SwiftUI segítségével készítjük el, és egy ViewController fogja megjeleníteni.
+
+> Első lépésként hozzuk létre a SwiftUI nézetet! Ehhez hozzunk létre egy új file-t (SwiftUI View) `DeleteAccountView.swift` néven. A `body` tartalmát cseréljük le egy `VStack`-re, amibe tegyünk egy `HStack`-et egy figyelmeztető üzenettel:
+
+```swift
+VStack {
+	HStack {
+		Image(systemName: "externaldrive.fill.badge.exclamationmark")
+			.foregroundColor(.red)
+			.font(.title)
+		Text("The next steps guide you to delete your account.")
+			.foregroundColor(.red)
+	}
+}.padding()
+```
+
+> Ezt követően pakoljunk a `VStack`-be, a figyelmeztető üzenet alá egy kapcsolót:
+
+```swift
+ZStack {
+	RoundedRectangle(cornerRadius: 16.0)
+		.foregroundColor(.gray.opacity(0.1))
+		.frame(height: 60)
+	HStack {
+		Image(systemName: "iphone.gen3.radiowaves.left.and.right")
+			.font(.largeTitle)
+			.frame(width: 50)
+		Spacer()
+		Toggle("Phone advertisement", isOn: $phone)
+	}.padding()
+}
+```
+
+> A kapcsoló állapotát a `phone` változó tartalmazza, vegyük tehát fel:
+
+```@State var phone: Bool = true```
+
+> Helyezzünk el még egy ilyen kapcsolót. A kép `systemName` paramétere legyen "envelope.fill", a szöveg pedig "E-mail advertisement". Továbbá vegyünk fel ezzek a kapcsolóhoz is egy `mail` nevű változót, ami az állapotát tartalmazza!
+
+> A kapcsolók alá helyezzünk el egy tetszőleges, de elég hosszú szöveget ahhoz, hogy ne férjen ki a képernyőre:
+
+```Text("A hosszú szöveget írjuk ide!")```
+
+> Hogy ezt lehessen görgetni, tegyük bele egy `ScrollView`-ba!
+
+Most már csak a nézet aljára kell egy törlés gomb a következő tulajdonságokkal:
+
+- A gomb felirata legyen "Delete account"
+- legyen destruktív (`role` paraméter)
+- Amennyiben valamelyik kapcsoló be van kapcsolva, a gombot ne lehessen megnyomni (`.disabled` modifier)
+- Ha a felhasználó megnyomta, dobjon egy alertet, "Account deleted" felirattal! Legyen egy OK gomb, amivel el lehet tűntetni az alertet!
+- A gomb és a ScrollView közé tegyünk be egy `Spacer`-t!
+
+Ha mindent jól csináltunk, a nézetünk így néz ki:
+
+<img src="img/36_delete_account_view.png" alt="34" style="width: 50%;"/>
+
+Az alert pedig:
+
+<img src="img/37_account_deleted.png" alt="34" style="width: 50%;"/>
+
+
+Most pedig készítsük el a ViewController-t ami megjeleníti az elkészült SwiftUI nézetünket. 
+
+> Ehhez először helyezzünk el a `LoginViewController`-be egy új gombot, a login gomb alá, és adjuk hozzá a megfelelő kényszereket!
+
+<img src="img/35_delete_account_button.png" alt="34" style="width: 30%;"/>
+
+
+> Adjunk egy új UIViewController-t a StoryBoard-ba, majd kössük be a most létrehozott `Delete account...` gombra (show segue). Title-ként adjunk meg `Account Deletion`-t. A neki megfelelő **osztályt is hozzuk létre** `DeleteAccountViewController` néven, és állítsuk be az Identity inspector-ban rá a class property-t.
+
+<img src="img/38_account_deletion_storyboard.png" alt="34" style="width: 100%;"/>
+
+> Ebben az újonnan létrehozott view controllerben szeretnénk megjeleníteni az elkészített SwiftUI nézetünket. Ehhez egy `UIHostingController`-re lesz szükségünk, melynek gyökér nézete a SwiftUI nézet:
+
+```swift
+let hostingController = UIHostingController(rootView: DeleteAccountView())
+```
+
+> Ezt követően hozzá kell adni a nézet hierarchiához a `hostingController`-t:
+
+```swift
+addChild(hostingController)
+view.addSubview(hostingController.view)
+```
+
+> Végül a megfelelő constraint-eket is be kell állítani. Ezt most kódból tesszük meg, ilyenkor fontos a következő property átállítása, különben nem érvényesülnek a constraintek amiket megadunk a nézetnek:
+
+```hostingController.view.translatesAutoresizingMaskIntoConstraints = false```
+
+A feladat tehát a `hostingController` minden oldalát a `view` oldalaihoz rögzíteni. Például a tetejét rögzítő constraint ilyen alakot vesz fel:
+
+```swift
+hostingController.view.topAnchor.constraint(equalTo: view.topAnchor).isActive = true
+```
+
+> Vegyük fel a maradék 3 constraint-et is kódból, majd futtassuk az alkalmazást, és ellenőrizzük.
+
+
+Ha mindent helyesen csináltunk, a SwiftUI nézetünk szépen megjelenik:
+
+<img src="img/39_final_account_deletion.png" alt="34" style="width: 50%;"/>

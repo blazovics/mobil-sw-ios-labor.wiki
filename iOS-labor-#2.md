@@ -23,7 +23,7 @@ Az alkalmazást `Xcode 13`-mal, `Swift 5`-ben, `iOS 15` minimális operációs r
 
 <img src="img/01_new_project.png" alt="01" style="width:66%;"/>
 
-> A `Main.storyboard`ban állítsuk be a megjelenített eszközt **`iPhone 11`**-re. (A `Storyboard` ezt a méretet fogja szimulálni nekünk.)
+> A `Main.storyboard`ban állítsuk be a megjelenített eszközt **`iPhone 15 Pro-ra`**-re. (A `Storyboard` ezt a méretet fogja szimulálni nekünk.)
 
 <img src="img/02_default_size_class.png" alt="02" style="width: 60%;"/>
 
@@ -42,7 +42,7 @@ Az alkalmazást `Xcode 13`-mal, `Swift 5`-ben, `iOS 15` minimális operációs r
 > Az első `UITextField` tulajdonságainál állítsuk be `Placeholder`nek a **Username** feliratot, a másodiknál a **Password** feliratot. A két beviteli mező `Content Type` attribútumját szintén ezeknek megfelelően állítsuk be. A jelszó mezőnél még pipáljuk be a **Secure Text Entry** checkboxot is!
 
 <!-- -->
-> Futtassuk le az alkalmazást a szimulátorban (ne felejtsük el kiválasztani az `iPhone 11` szimulátort) és forgassuk el a kijelzőt!
+> Futtassuk le az alkalmazást a szimulátorban és forgassuk el a kijelzőt!
 
 A szimulátor elforgatásához nyomjuk le a `⌘ + →` vagy a `⌘ + ←` billentyűkombinációt, attól függően, hogy milyen irányba szeretnénk fordítani.
 

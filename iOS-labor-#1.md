@@ -476,14 +476,14 @@ import MapKit
 class User: NSObject, Codable {
     var id: String
     var status: String
-    var lat: String
-    var lon: String
+    var latitude: String
+    var longitude: String
     
     init(id: String, status: String, lat: String, lon: String) {
         self.id = id
         self.status = status
-        self.lat = lat
-        self.lon = lon
+        self.latitude = lat
+        self.longitude = lon
         
         super.init()
     }
@@ -492,7 +492,7 @@ class User: NSObject, Codable {
 extension User: MKAnnotation {
     
     var coordinate: CLLocationCoordinate2D {
-        return CLLocationCoordinate2D(latitude: Double(lat)!, longitude: Double(lon)!)
+        return CLLocationCoordinate2D(latitude: Double(latitude)!, longitude: Double(longitude)!)
     }
     
 }

@@ -15,8 +15,22 @@
     * [Öröklés és Castolás](#orokles-es-castolas)
     * [Protokollok](#protokollok)
     * [A `Swift` erősen típusos (`strongly typed`) nyelv](#strongly-typed)
-* [További feladatok](#tovabbi)
-* [Szorgalmi feladatok](#szorgalmi)
+* [További Swift feladatok](#tovabbi)
+* [Swift Szorgalmi feladatok](#szorgalmi)
+* [Ismerkedés a SwiftUI-jal](#calculatorPro)
+    * [TextView](#textView)
+    * [Button](#button)
+    * [Layout](#layout)
+    * [Button stílus](#buttonStyle)
+    * [Picker](#picker)
+* [SwiftUI - Egyszerű ToDo Alkalmazás](#todoApp)
+    * [A Model](#model)
+    * [A Beviteli Felület Hozzáadása](#input)
+    * [Az Új Teendő Hozzáadásának Logikája](#newTodoLogic)
+    * [Befejezett/Befejezetlen Teendők](#todoStateChange)
+    * [A Törlés Funkció](#delete)
+
+
 
 ### Hivatalos Swift dokumentáció
 [swift.org](https://www.swift.org/documentation/tspl/)
@@ -428,7 +442,7 @@ func takeDamage(from enemy: Fightable) {
 `Swift`ben alapesetben csak azonos típusú objektumokon lehet műveleteket végezni, ezt hívjuk **erős típusosság**nak. Minden olyan esetben, mikor eltérő típusú objektumokat próbálunk kombinálni vagy rajtuk valamilyen operátort használni, explicit konvertálással (pl. `Double(someVar)`) azonos típusra kell hoznunk őket. 
 Mindez még az eltérő bitszámú vagy nemnegatív/előjeles egész számokra is igaz, tehát pl. `UInt32` és `Int` típusok között is konvertálni kell!
 
-## További feladatok <a id="tovabbi"></a>
+## További SWift feladatok <a id="tovabbi"></a>
 
 > Írjunk egy `Arena` nevű osztályt, amivel egy küzdelmet tudunk szimulálni. Az osztály inicializálásakor paraméterként adjuk át a játékosokat, akik később megmérkőznek egymással.
 
@@ -471,7 +485,7 @@ class Arena {
 
 Hozzunk létre néhány játékost és arénát, majd indítsunk egy játékot.
 
-## Szorgalmi feladatok <a id="szorgalmi"></a>
+## Swift Szorgalmi feladatok <a id="szorgalmi"></a>
 
 > Hogy lássuk a harc lefolyását lépésenként, tegyünk be egy késleltetést a megfelelő helyre a `sleep(:)` metódus segítségével.
 
@@ -492,7 +506,7 @@ Hozzunk létre néhány játékost és arénát, majd indítsunk egy játékot.
 
 > Játsszunk le néhány ütkezetet különböző `Monster` és `Hero` példányok között!
 
-## Ismerkedés SwiftUI-jal: iCalculatorPro <a id="iCalculatorPro"></a>
+## Ismerkedés SwiftUI-jal: iCalculatorPro <a id="calculatorPro"></a>
 > Nyisd meg az Xcode-ot és a File > New > Project... menüben válaszd az iOS > App sablont. Nevezzük el az alkalmazást **iCalculatorPro**-nak!
 
 > Az `Interface` legyen `SwiftUI`
@@ -515,6 +529,8 @@ Text("iCalculator Pro")
     .font(.largeTitle)
     .padding()
 ```
+
+### TextView <a id="textView"></a>
 
 > Adjunk hozzá a nézethez egy `TextField`-et a már rajta lévő `Text` alá.
 
@@ -630,6 +646,8 @@ Nem változott semmi, de kicsit tisztább lett a kód.
     @State private var result: String = "Result"
 ```
 
+### Button <a id="button"></a>
+
 > Ezután adjunk hozzá egy `Button`-t `=` felirattal a Stack-ünkhöz. 
 
 A Button-nak két closure is kell, amit `Swift 5.3`-tól a _multiple trailing closures_ funkciónak hála, nem kell a init fejlécébe beírnunk. 
@@ -669,6 +687,8 @@ Valami ilyesmit kell kapnunk:
 
 <img src="img/05_first_look.png" alt="04a" style="width: 40%;"/> 
 
+### Layout <a id="layout"></a>
+
 Kicsit dolgozzuk át a kinézetét az alkalmazásnak, hogy ne minden középen legyen.
 
 > Tegyünk be egy `Spacer`-t az `iCalculator Pro` felirat közé
@@ -680,7 +700,7 @@ Most címen kívül minden a képernyő aljára került...
 Design szempontjából nem túl praktikus, mert a billentyűzet rá talál csúszni a `TextField`-ekre.
 De ezt érdemes kipróbálni a szimulátort is.
 
-> Válasszuk ki az iPhene 13-t, mint target és futtassuk az alkalmazást.
+> Válasszuk ki az iPhone 13-t, mint target és futtassuk az alkalmazást.
 
 Megállapíthatjuk, hogy a nézetünk átméreteződik, így a `TextField`-ek is feljebb csúsznak, ha feljön a billenytűzet.
 És, azt is láthattuk, hogy működik a számológép.
@@ -707,6 +727,8 @@ Button{
         .frame(width: 100, height: 30, alignment: .center)
 }
 ```
+
+### Button stílus <a id="buttonStyle"></a>
 
 Ha kipróbáljuk, akkor most már sokkal naygobb területen "érzékeny" a gomb, de a határait még nem látjuk.
 
@@ -739,6 +761,8 @@ Most már szép kék. A prominent beállítás a gomb `tint` color-ját állítj
 ```swift
 .tint(Color.purple)
 ```
+
+### Picker <a id="picker"></a>
 
 A számológép még csak egy műveletet tud, ezt bővítsük ki!
 A `+` felirat helyett tegyünk be egy `Picker`-t, amiben ki lehet választani az összeadás mellett a kivonást és a szorzást is.
@@ -870,7 +894,7 @@ Picker("Operation", selection:$selectedOperation)
 
 Látható, hogy a UI autómatikusan változik, míg a `Button` eseménykezelőjében a `switch` jelzi, hogy egy ág nincs lefedve.
 
-## SwiftUI - Egyszerű ToDo Alkalmazás
+## SwiftUI - Egyszerű ToDo Alkalmazás <a id="todoApp"></a>
 Ebben a feladatban egy működő teendőlista alkalmazást fogunk felépíteni. Az alkalmazás képes lesz új feladatokat felvenni, a meglévőket elvégzettnek jelölni és törölni őket.
 
 ![](todo_list.png)
@@ -880,7 +904,7 @@ Ebben a feladatban egy működő teendőlista alkalmazást fogunk felépíteni. 
 
 ![](labor3_1.png)
 
-#### A Model
+### A Model <a id="model"></a>
 
 A teendők tárolásához készítünk egy egységes struktúrát.
 
@@ -907,17 +931,20 @@ import Foundation
 
 > Minden új teendő befejezetlenként induljon.
 
-### A ContentView
+### A ContentView <a id="contentView"></a>
 
 > Most térjünk át a `ContentView.swift` fájlra, ahol a felhasználói felületet építjük fel.
 
 > A `ContentView` struct-on belül, de a `body` property előtt, hozz létre két állapotváltozót az `@State` __property wrapper__ segítségével.
 
-#### Az első tárolja majd a teendőink listáját: 
+Az első tárolja majd a teendőink listáját: 
+
 ```swift
 @State private var tasks: [TodoItem] = [] 
 ```
+
 A fejlesztés kezdeti szakaszában érdemes nem üres többel indítani, hogy legyen mit megjeleníteni. Így módosítsuk a korábban írt kódot.
+
 ```swift
 @State private var tasks: [TodoItem] = [
         TodoItem(title: "SwiftUI gyakorlás"),
@@ -926,13 +953,11 @@ A fejlesztés kezdeti szakaszában érdemes nem üres többel indítani, hogy le
     ]
 ```
 
-#### A második állapotváltozó a felhasználói beviteli mező szövegét fogja tárolni:
+A második állapotváltozó a felhasználói beviteli mező szövegét fogja tárolni:
 
 ```swift
 @State private var newTodoTitle: String = ""
 ```
-
-
 
 > Cseréld le a body teljes tartalmát egy `VStack`-re. Ez a konténer fogja függőlegesen elrendezni a fejlécet, a listát és a a beviteli mezőt.
 
@@ -970,7 +995,7 @@ Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
 
 >Állítsuk be a szöveg méretét a `.font` modifierrel `.largeTitle`-ra.
 
-### A Beviteli Felület Hozzáadása
+### A Beviteli Felület Hozzáadása <a id="input"></a>
 A felhasználónak szüksége van egy helyre, ahol új teendőket gépelhet be.
 
 > A `VStack`-en belül, a `List` alá, illessz be egy új `HStack`-et.
@@ -989,7 +1014,7 @@ Button("Hozzáad") {
 
 > Az esztétika kedvéért adj egy `.padding()` modifiert is a `HStack`-hez is.
 
-### Az Új Teendő Hozzáadásának Logikája
+### Az Új Teendő Hozzáadásának Logikája <a id="newTodoLogic"></a>
 
 Most töltsük fel élettel a _"Hozzáad" gombot_.
 
@@ -1005,7 +1030,7 @@ Most töltsük fel élettel a _"Hozzáad" gombot_.
 
 > Most menj vissza a _"Hozzáad" gombodhoz_ a `body`-ban, és az eddig üres akció blokkjába hívd meg az `addNewTask()` metódust.
 
-### A Teendők Állapotának Váltása (Befejezett/Befejezetlen)
+### Befejezett/Befejezetlen Teendők <a id="todoStateChange"></a>
 
 Tegyük lehetővé, hogy a felhasználó egy koppintással elvégzettnek jelölhessen egy teendőt.
 A `ForEach` ciklust módosítanod kell, hogy az elemeket bindinggal kezelje. 
@@ -1020,7 +1045,7 @@ Ez lehetővé teszi, hogy közvetlenül módosítsd a ciklusban lévő elemeket.
 
 Ez automatikusan átváltja a logikai értéket az ellenkezőjére. A @State-nek köszönhetően a felület azonnal frissülni fog.
 
-### A Törlés Funkció Implementálása
+### A Törlés Funkció <a id="delete"></a>
 Végül adjuk hozzá a klasszikus _"swipe to delete"_ funkciót.
 
 >A `ForEach` ciklushoz adj hozzá egy `.onDelete(perform:)` modifiert.

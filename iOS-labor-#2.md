@@ -1,819 +1,387 @@
-# Mobilszoftver Laboratórium 2 - iOS: Foody
+# Mobilszoftver Laboratórium 2 - iOS 
 
-## A labor témája
+Ez az útmutató végigvezet két komplett SwiftUI alkalmazás felépítésén.
+Az első bemutatja a `TabView`, `NavigationStack` és a `sheet` modális ablak használatát. Az alkalmazás egy "Kedvenc Helyeim" lista lesz.
+A második pedig képes lesz megjeleníteni egy kiválasztott város **aktuális időjárását** és **5 napos előrejelzését**. A felhasználó képes lesz új várost keresni.
 
-A labor során elkészített alkalmazás az `iOS` által nyújtott különböző UI technológiákat mutatja be.
 
-A labor során érintett témák:
+## 1. feladat: BestPlaces <a id="iCalculatorPro"></a>
 
-* Auto Layout
-* Adaptive Layout
-* `StackView`
-* `CollectionView`
+> Nyisd meg az Xcode-ot és a File > New > Project... menüben válaszd az iOS > App sablont. Nevezzük el az alkalmazást **BestPlaces**-nak!
 
-Az alkalmazást `Xcode 13`-mal, `Swift 5`-ben, `iOS 15` minimális operációs rendszer verzióval fogjuk elkészíteni.
+### A Model
 
-[A res mappa](res.zip) itt érhető el.
+> Hozz létre egy új Swift fájlt `Place.swift` néven.
 
-## Az alkalmazás elkészítésének lépései
+> Definiálj benne egy `Place` nevű `struct`-ot a következő nevű és típusú property-kkel
+> - `id` (UUID) 
+> - `name` (String) 
+> - `description` (String)
+> - `icon` (String)
 
-### Bejelentkezési képernyő létrehozása
+> A `Place` feleljen meg az **`Identifiable`** és **`Hashable`** protokolloknak.
 
-> Hozzunk létre egy új, `Single View App` projektet, **`Foody`** névvel. A programozási nyelvet ne felejtsük el `Swift`re állítani:
 
-<img src="img/01_new_project.png" alt="01" style="width:66%;"/>
+### TabView
 
-> A `Main.storyboard`ban állítsuk be a megjelenített eszközt **`iPhone 15 Pro-ra`**-re. (A `Storyboard` ezt a méretet fogja szimulálni nekünk.)
+Most az alkalmazás fő, "tab-füles" 👂 szerkezetét alakítjuk ki.
 
-<img src="img/02_default_size_class.png" alt="02" style="width: 60%;"/>
+> Nyisd meg a `ContentView.swift` fájlt
 
-> Adjunk hozzá a `View Controller`hez egy `UIImageView`t, két `UITextField`et és egy `UIButton`t az alábbi elrendezésben:
+> Cseréld le a meglévő `VStack`-et egy `TabView`-ra.
 
-<img src="img/03_login_layout.png" alt="03" style="width: 60%;"/>
+> Helyezz el két ideiglenes nézetet (pl. `Text`) a `TabView`-n belül, és mindegyikhez adj hozzá egy `.tabItem` módosítót:
+> * Első tab: `Image(systemName: "map.fill")` ikonnal és `"Helyek"` _label_-lel.
+> * Második Tab: `Image(systemName: "person.fill")` ikonnal és `"Profil"` _label_-lel.
 
-> Nyissuk meg az `Assets.xcassets` katalógust, ami elsősorban a képi erőforrásokat tartalmazza.
+### NavigationStack
 
->Húzzuk be a `res/hamburger.jpg` fájlt az `Assets.xcassets` katalógusba.
+Most pedig használjuk a `NavigationStack`-et a hierarchikus navigációhoz.
 
-> Menjünk vissza a `Main.storyboard`-ba és az `Attribute Inspector`-ban állítsuk be az `Image View` képeként. A `Content Mode`-ot állítsuk `Aspect Fill`re, valamint, hogy ne lógjon túl a kép a `UIImageView` méretén, a pipáljuk be a `Clip to Bounds` attribútum melletti négyzetet.
+> Hozz létre egy új **SwiftUI View** fájlt `PlacesListView.swift` néven.
 
-<img src="img/04_uiimageview_attributes.png" alt="04" style="width: 50%;"/>
+> Hozz létre egy `@State` property-t `places` néven, ami egy `[Place]` tömb. 
 
-> Az első `UITextField` tulajdonságainál állítsuk be `Placeholder`nek a **Username** feliratot, a másodiknál a **Password** feliratot. A két beviteli mező `Content Type` attribútumját szintén ezeknek megfelelően állítsuk be. A jelszó mezőnél még pipáljuk be a **Secure Text Entry** checkboxot is!
-
-<!-- -->
-> Futtassuk le az alkalmazást a szimulátorban és forgassuk el a kijelzőt!
-
-A szimulátor elforgatásához nyomjuk le a `⌘ + →` vagy a `⌘ + ←` billentyűkombinációt, attól függően, hogy milyen irányba szeretnénk fordítani.
-
-Az összeállított nézet sajnos nem jelent jól meg fekvő módban. Ahhoz, hogy a kívánt elrendezés megmaradjon, `Auto Layout` kényszerekre lesz szükség.
-
-> Jelöljük ki az `Image View`-t, és adjunk hozzá egy kényszert, ami a nézetet a tartalmazó nézet közepére pozícionálja. Ehhez az `Align` menüből válasszuk ki a `Horizontally in Container`t, a konstans értéke legyen **0**!
-
-<img src="img/05_uiimageview_align.png" alt="05" style="width: 60%;"/>
-
-> Kattintsunk az _Add 1 Constaint_ gombra!
-
-Ekkor megváltozik a nézetvezérlő képe és piros vonalak jelennek meg, melyekkel az `Xcode` kényszerek hiányát jelzi. Amíg nem adtunk hozzá egyetlen kényszert sem, addig azokat a rendszer fordítási időben legenerálja az abszolút pozíció és méret alapján. Azzal, hogy egy kényszert manuálisan hozzáadtunk a nézetünkhöz, a rendszer már nem tudja, hogy milyen egyéb kényszereket generáljon magától. Ezt a `Document Outline` is mutatja.
-
-<img src="img/06_document_outline.png" alt="06" style="width: 60%;"/>
-
-> Kattintsunk rá a piros nyílra!
-
-<img src="img/07_missing_constraints.png" alt="07" style="width: 60%;"/>
-
-A hiba tehát az, hogy az `Auto Layout` motor függőlegesen nem tudja meghatározni az `Image View` pozícióját.
-
-> Állítsuk be, hogy a kép távolsága a `Safe Area` tetejétől **40** legyen!
-
-<img src="img/08_safe_area_constraint.png" alt="08" style="width: 60%;"/>
-
-> Nézetünk még így sem tökéletes, rögzítsük a kép méretét újabb kényszerek segítségével:
-
-<img src="img/09_image_size.png" alt="09" style="width: 60%;"/>
-
-Ezzel a kép már fekvő tájolás esetén is jó helyre kerül, a többi nézetünk viszont még nem.
-
-> Méretezzük és pozícionáljuk a többi elemet a képhez! Jelöljük ki a két `Text Field`et, az `Add new Constraint` menüből adjuk hozzá az `Equal Width` kényszert. Ezután az egyik beviteli mezőről a `Ctrl` gomb vagy a `jobb egérgomb` lenyomása mellett húzzuk át a kék jelölőt a fenti `Image View`-ra, majd a megjelenő ablakban válasszuk szintén az `Equal Widths` lehetőséget!
-
-Ha valamiért nem "szélesednének ki" a `TextField`-ek, akkor érdemes az `Attribute Inspector`-ban megnézni az egyes `Constraint`-eken duppla kattintással, hogy nem állítódott-e el valami.
-
-<img src="img/09_1_ambigous_constraint.png" alt="09" style="width: 60%;"/>
-
-<img src="img/09_2_ambigous_constraint.png" alt="09" style="width: 30%;"/>
-
-<img src="img/10_equal_width.png" alt="10" style="width: 60%;"/>
-
-> Rögzítsük horizontálisan a `Text Field`eket a _Login_ gombbal együtt a tartalmazó nézet a közepére a már ismert módon!
-
-<!-- -->
-> Az `Image View`, a `Text Field`ek és a `Button` közötti távolságokat állítsuk **8**-ra!
-
-<img src="img/11_y_constraints.png" alt="11" style="width: 60%;"/>
-
-Az **Adaptive Layout** segítségével lehetőségünk van tetszőleges kényszereket bizonyos `Size Class` alapján variálni.
-
-> Álló nézetben vigyük lejjebb az egész nézetet! Ehhez válasszuk ki a `Size inspector`ban az `Image View` felső kényszerét, a `Constant` mellett a `+` gombra kattintva adjunk hozzá egy `Compact Width` és `Regular Height` alapú variációt, az ehhez tartozó konstanst pedig állítsuk **160**-ra!
-
-<img src="img/12_constraint_size_class_variation.png" alt="12" style="width: 60%;"/>
-
-> Ellenőrizzük az elkészített UI-t a szimulátorban!
-
-Azt látjuk, hogy `landscape` módban az `Text Field`eket kitakarja a billentyűzet.
-
-Erre (jelenleg) a legegyszerűbb megoldás, ha billentyűzet megjelenésekor minden elemet feltolunk. (Éles alkalmazásban valószínűleg elegánsabb egy `Scroll View` használata.) Függőlegesen minden elem valójában a `Image View`-hoz igazodik, így ennek a pozícióját kell változtatni a billentyűzet láthatóságának függvényében.
-
-> Hozzunk létre egy új **`LoginViewController`** osztályt és állítsuk ezt be a `Storyboard`ban a nézetvezérlő osztályának (`Identity inspector`). (Ezután kitörölhetjük a `ViewController.swift` fájlt, ugyanis nem lesz rá szükségünk.)
-
-<!-- -->
-> Vegyünk fel egy `Outlet`et a kép `SafeArea.top` kényszeréhez! Ehhez jelöljük ki a kényszert, majd a szokásos módon húzzuk át a `LoginViewController.swift` fájlba az `Assistant Editor`ban. Az `Outlet` neve legyen **`imageViewTopConstraint`**.
-
-<!--  -->
-> Továbbá vegyünk fel még egy `Outlet`et az alsó `Text Field`hez **`passwordTextField`** néven!
-
-<!--  -->
-> Ezek után iratkozzunk fel, illetve le a billentyűzet megjelenése és eltűnése rendszer eseményekre a `viewWillAppear(_:)` és `viewWillDisapear(_:)` metódusokban!
-
+> Töltsd fel néhány példa adattal
 ```swift
-override func viewWillAppear(_ animated: Bool) {
-    super.viewWillAppear(animated)
-    
-    NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
-    NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
-}
-
-override func viewWillDisappear(_ animated: Bool) {
-    super.viewWillDisappear(animated)
-    
-    NotificationCenter.default.removeObserver(self)
-}
+@State private var places: [Place] = [
+    Place(name: "Eiffel-torony", description: "Párizs ikonikus tornya.", icon: "🗼"),
+    Place(name: "Szabadság-szobor", description: "Neoklasszicista szobor New York kikötőjében.", icon: "🗽"),
+    Place(name: "Kolosszeum", description: "Ovális amfiteátrum Róma központjában.", icon: "🏛️")
+]
 ```
+    
+> Hozz létre egy másik `@State` property-t, aminek a neve legyen `showingAddPlaceSheet`, a típusa `Bool` és a kezdőértéke `false`
 
-> Valósítsuk meg a két függvényt! A konstans beállításához használjunk animációt!
+
+> A nézet `body`-ját (a `VStack`-et) cseréld le egy `NavigationStack`-re
+
+> A `NavigationStack`-en belül hozz létre egy `List`-et, ami a `places` tömbön iterál.
 
 ```swift
-@objc private func keyboardWillShow(notification: Notification) {
-    if 
-        let userInfo = notification.userInfo,
-        let keyboardSize = (userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue,
-        let duration = (userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? NSNumber)?.doubleValue {
-            if passwordTextField.frame.maxY > view.frame.height - keyboardSize.height {
-                UIView.animate(withDuration: duration, animations: {
-                    self.imageViewTopConstraint.constant -= keyboardSize.height
-                    self.view.layoutIfNeeded()
-                })
-            }
-    }
-}
-
-@objc private func keyboardWillHide(notification: Notification) {
-    if 
-        let userInfo = notification.userInfo,
-        let duration = (userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? NSNumber)?.doubleValue {
-            UIView.animate(withDuration: duration) {
-                self.imageViewTopConstraint.constant = UIDevice.current.orientation == .portrait ? 160 : 40
-                self.view.layoutIfNeeded()
-            }
+NavigationStack {
+    List(places) { place in
+        ...
     }
 }
 ```
 
-> Végül pedig vegyük fel a `Text Field` eltűntetésért felelős **`Did End On Exit`** esemény metódusát és kössük be mindkét `Text Field`hez úgy, hogy a `Type` mezőben a `UITextField` legyen kiválasztva!
-
-<img src="img/12_1_did_end_on_exit.png" alt="13" style="width: 30%;"/>
-
-> Iratkozzunk le a `firstResponder` státuszról.
+> A lista minden eleméhez használj `NavigationLink(value: place)`-et. A link _label_-jeként jelenítsd meg a hely ikonját és nevét
 
 ```swift
-@IBAction func editingDidEndOnExit(_ sender: UITextField) {
-  sender.resignFirstResponder()
-}
-```
-
-> Próbáljuk ki az alkalmazást!
-
-### Lista nézet
-
-Az alkalmazás belépés után egy lista nézetben ételeket jelenít meg. Használjunk `Navigation Controller`t a navigáció megvalósításához!
-
-> A `Storyboard`on jelöljük ki a `LoginViewController` nézetvezérlőt, majd válasszuk a menüből az `Editor` / `Embed In` / `Navigation Controller`t.
-
-`iOS 11`-től lehetőség van a `Navigation Bar`okat nagy méretű fejléccel használni, amely újabb, _modernebb_ hatást kelt.
-
-> Aktiváljuk a `Navigation Bar` `Attributes inspector`ában a `Prefers Large Titles` attribútumot:
-
-<img src="img/13_large_titles.png" alt="13" style="width: 60%;"/>
-
-A `Navigation Controller`hez tartozó nézetek innentől a nagyobb fejlécet használják, a meglévő, bejelentkező nézetünkön viszont egyáltalán nincs szükségünk a `Navigation Bar`ra.
-
-> Írjuk felül a `LoginViewController` megfelelő életciklus-metódusait, a `Navigation Bar` elrejtéséhez, illetve későbbi megjelenítéséhez:
-
-```swift
-override func viewWillAppear(_ animated: Bool) {
-    super.viewWillAppear(animated)
-    
-    navigationController?.setNavigationBarHidden(true, animated: animated)
-
-    NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
-    NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
-}
-
-override func viewWillDisappear(_ animated: Bool) {
-    super.viewWillDisappear(animated)
-    
-    navigationController?.setNavigationBarHidden(false, animated: animated)
-
-    NotificationCenter.default.removeObserver(self)
-}
-```
-
-> Adjunk hozzá egy `Collection View Controller`t a `Storyboard`hoz!
-
-A `UICollectionView` az előző laboron már megismert `UITableView` _társa_, amely rendezett kollekciókat képes megjeleníteni testreszabható elrendezésben. A `Table View`-hoz hasonlóan az elemei cellák, melyek egy *adatforráson* (`UICollectionViewDataSource`) keresztül kapják a megjelenítendő adatot, az interakciókat pedig egy `delegate` (`UICollectionViewDelegate`) segítségével kezeli.
-
-> A `LoginViewController` `Login!` gombjáról _húzzunk_ egy `Show` típusú `Segue`-t az új `View Controller`re!
-
-Mielőtt összeállítanánk az ételeket megjelenítő nézetet, töltsünk be néhány adatot. Ez ideális esetben egy hálózati hívással történne meg, most viszont a labor keretében adjuk hozzá a kezdeti listát az alkalmazáshoz.
-
-> Töltsük le a `res/images.zip` fájlt, tömörítsük ki, és a tartalmát húzzuk be az `Assets.xcassets` katalógusba!
-
-<!-- -->
-> A `res/foodlist.json` fájlt adjuk hozzá (egy egyszerű `drag & drop`-pal) az alkalmazás projektünkhöz! Ne felejtsük el bepipálni a `Copy items if needed` checkboxot!
-
-<img src="img/13_1_copy_item.png" alt="14" style="width: 60%;"/>
-
-A megjelenített ételeket a `FoodItem` modell `struct`tal fogjuk reprezentálni, amely egy címet, egy kép nevét, és egy rövid leírást fog tartalmazni.
-
-> Adjunk hozzá egy új `Swift` fájlt a projekthez `FoodItem.swift` néven! Hozzuk létre a structot!
-
-```swift
-struct FoodItem: Codable {
-    let title: String
-    let imageName: String
-    let details: String
-}
-```
-
-Az ételek eléréséhez készítsünk egy `FoodManager` osztályt, ami betölti és feldolgozza a `JSON` fájlunkat az előző laboron megismert `Codable` protocol segítségével. 
-
-> Hozzuk létre a `FoodManager.swift` fájlt, és valósítsuk meg az osztályt!
-
-```swift
-final class FoodManager {
-    
-    static let shared = FoodManager()
-    var foods = [FoodItem]()
-    
-    private init() {
-        let filePath = Bundle.main.path(forResource: "foodlist", ofType: "json")
-        let jsonData = NSData(contentsOfFile: filePath!)!
-        
-        do {
-            foods = try JSONDecoder().decode([FoodItem].self, from: jsonData as Data)
-        } catch {
-            foods = [FoodItem]()
+List(places) { place in
+    NavigationLink(value: place) {
+        HStack {
+            Text(place.icon)
+            Text(place.name)
         }
     }
 }
 ```
 
-Térjünk vissza a felhasználói felület elkészítéséhez!
+> Érdemes kicsit csinosítani a megjelenésen, például a `font(...)`, a `foregroundColor(...)`, stb. modifier-ek használatával
 
-> Hozzuk létre a listázó képernyőhöz tartozó `View Controller` osztályt! Ehhez a fájl hozzáadásánál válasszuk a  `Cocoa Touch Class` elemet, az osztály nevének a `FoodListViewController`t, ősosztálynak pedig a `UICollectionViewController`t! 
+> A `List` után add hozzá a `.navigationDestination(for: Place.self)` modifier-t 
 
-> A `Storyboard`on állítsuk be az `Identity inspector`ban a nézetvezérlő osztályának!
+Ez kezeli, hogy hova navigáljon az app egy `Place` objektumra kattintva
 
-<!-- -->
-> A `Food List View Controller`-ben jelöljük ki a `Navigation Item`-et, és állítsuk be a _Title_-t **Foody**ra! 
+> A `destination` blokkba egyelőre egy ideiglenes `Text("Részletek oldal")` kerüljön
 
-Láthatjuk, hogy ez már a nagy méretű fejlécen jelenik meg.
+> Adj a `List`-hez egy `.navigationTitle("Kedvenc Helyeim")` modifier-t
 
-<img src="img/14_vc_title.png" alt="14" style="width: 60%;"/>
+> Ezután adj hozzá (szintén a `List`-hez) egy `.toolbar`-t egy `Button`-nal. Ehhez egy `ToolbarItem`-et is létre kell hozni, aminek a `placement` paraméterének be kell állítani, hogy hová szeretnénk elhelyezni az elemet.
 
-> Jelöljük ki a `Collection View`-t, és a `Size inspector`ban állítsuk be a cella méretét **160 x 160**-ra, a szekciók közötti behúzást pedig **8**-ra minden oldalról. Az `Estimate Size` pedig legyen `None`!
-
-<img src="img/15_collectionview_sizes.png" alt="15" style="width: 60%;"/>
-
-Ezek a méretek egyelőre csak iránymutatásként fognak szolgálni, a cella méretét később a képernyő méretéhez igazítjuk, a tartalmát pedig az `Auto Layout` segítségével pozícionáljuk.
-
-> Vegyünk fel a cellába a `Content View`-n belül egy `Image View`-t, és rögzítsük kényszerekkel a cella 4 széléhez!
-
-<img src="img/16_cell_imageview_constraints.png" alt="16" style="width: 80%;"/>
-
-> Az ételek címének megjelenítéséhez adjunk hozzá egy `Label`t a cellához, rögzítsük a cella aljára.
-
-<img src="img/17_cell_label_constraints.png" alt="17" style="width: 80%;"/>
-
-Láthatjuk, hogy az `Xcode` ebben az esetben nem hiányol egyéb kényszereket. Ez azért van, mert `Label` méretét meg tudja határozni a benne szereplő szövegtől méretétől függően. A jobb oldali kényszerre sem lenne külön szükségünk, viszont szeretnénk, hogy a szöveg ne lóghasson túl a cellán.
-
-A cellában elhelyezett kép és szöveg beállításához a nézeteket `Outlet`ek segítségével egy `UICollectionViewCell`ből származtatott osztályhoz kell _csatolnunk_.
-
-> Hozzunk létre egy új `Cocoa Touch` osztályt `FoodListCell` néven `UICollectionViewCell` ősosztályból származva!
-
-<img src="img/18_foodlistcell_class_create.png" alt="18" style="width: 60%;"/>
-
-> A `Storyboard`on a cella osztályaként állítsuk be az újonnan létrehozott osztályt! 
-
-> Az `Attributes inspector`ban adjuk meg `Reuse Identifier`nek a **FoodListCell**t!
-
-<!-- -->
-> Váltsunk át `Assistant editor` módba.
-
-Ha nem működne az "automatika", akkor a mellette lévő `Add Editor on Right` gombbal hozzunk be új editor nézetet és ott manuálisan nyissuk meg a `FoodListCell.swift` fájlt.
-
-<img src="img/18_1_editor_right.png" alt="19" style="width: 20%;"/>
-
-> Készítsük el a két `Outlet`et!
-
-<img src="img/19_cell_outlets.png" alt="19" style="width: 90%;"/>
+A `placement` egyenlőre legyen `.navigationBarTrailing`. iOS 26-tól viszont `.topBarTrailing`-et ajánlott már használni.
 
 ```swift
-class FoodListCell: UICollectionViewCell {
-    @IBOutlet weak var imageView: UIImageView!
-    @IBOutlet weak var titleLabel: UILabel!
-}
-```
-
-Ha nem menne az `Outlet`-ek generálása, akkor hozzuk létre kódban és kössük össze a `UI`-jal!
-
-> Nyissuk meg a korábban létrehozott `FoodListViewController` osztályt, és töröljük ki az összes automatikusan generált metódusokat!
-
-A `Collection View Controller`t a `Table View Controller`hez hasonlóan kell beállítanunk:
-
-> * A _Data Source_ `numberOfItemsInSection` metódusában térjünk vissza a `FoodManager`-ben tárolt ételek számával!
-> * A `collectionView(_:cellForItemAt:)` metódusban kérjük el a `Collection View`-tól az `indexPath`-hoz tartozó cellát, és állítsuk be a megfelelő `FoodItem` tulajdonságaival.
-
-```swift
-private let reuseIdentifier = "FoodListCell"
-
-class FoodListViewController: UICollectionViewController {
-    // MARK: UICollectionViewDataSource
-
-    override func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        return FoodManager.shared.foods.count
-    }
-
-    override func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: reuseIdentifier, for: indexPath) as! FoodListCell
-        let foodItem = FoodManager.shared.foods[indexPath.row]
-        
-        cell.titleLabel.text = foodItem.title
-        cell.imageView.image = UIImage(named: foodItem.imageName)
-    
-        return cell
-    }
-}
-```
-
-> Futtassuk az alkalmazást!
-
-Két problémával is szembesülünk: a cellák méretezése nem megfelelő, valamint a bennük található felirat nehezen olvasható. Oldjuk meg ezeket!
-
-A `Collection View` cellák méretét kódból a `UICollectionViewDelegateFlowLayout` protocollal szabályozhatjuk.
-
-> Valósítsuk meg a fenti protocolt `extension` használatával a `FoodListViewController`-ben, és állítsuk be a cellák méretét úgy, hogy egy sorban kettő jelenlen meg, és köztük a távolság egyenletes legyen!
-
-```swift
-extension FoodListViewController: UICollectionViewDelegateFlowLayout {
-    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, insetForSectionAt section: Int) -> UIEdgeInsets {
-        return UIEdgeInsets(top: 8, left: max(view.safeAreaInsets.left, 8), bottom: 0, right: max(view.safeAreaInsets.right, 8))
-    }
-    
-    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, minimumInteritemSpacingForSectionAt section: Int) -> CGFloat {
-        return 8
-    }
-    
-    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
-        let size = (view.bounds.size.width - 24) / 2
-        return CGSize(width: size, height: size)
-    }
-}
-```
-
-A cím láthatóságának javításához _homályosítsuk el_ a mögötte lévő képet. Ezt a megoldást az Apple is előszeretettel alkalmazza rendszerszinten (lásd: Control Center).
-
-> Hogy a constraint hibákat elkerüljük, először töröljük a cella `Label`jén található kényszereket!
-
-<!-- -->
-> Az `Object Library`ből tegyünk egy `Visuel Effect Views with Blur and Vibrancy` elemet a cellára!
-
-A `Document Outline`-ban láthatjuk, hogy ezzel 4 nézet is bekerült a cellába:
-
-<img src="img/20_visual_effect_view.png" alt="20" style="width: 50%;"/>
-
-> Fogjuk meg a meglévő `Label`t, és tegyük bele a legbelső `View`-ba! 
-
-<img src="img/20_1_visual_effect_view.png" alt="20" style="width: 50%;"/>
-
-> Vegyünk fel kényszereket a `Label`hez!
-
-<img src="img/21_label_constraints.png" alt="21" style="width: 80%;"/>
-
-> Jelöljük ki a belső `Visual Effect View`-t, és rögzítsük a tartalmazó nézetétől minden oldalon **0** távolságra! Az `Attributes inspector`ban állítsuk át a `Blur Style` tulajdonságot `Dark`ra!
-
-<!-- -->
-> Végül a külső `Visual Effect View`-t rögzítsük 3 oldalról a cellához:
-
-<img src="img/22_outer_visual_effect_view_constraints.png" alt="22" style="width: 80%;"/>
-
-> Futtassuk az alkalmazást!
-
-### Részletező nézet
-
-Készítsük el az ételek részletező nézetét!
-
-> Adjunk hozzá egy új `View Controller`t a `Storyboard`hoz!
-
-> Kössünk be egy `Show Segue`-t a `FoodListViewController` cellájától az új `View Controller`re! Nevezzük a `Segue`-t **FoodDetailSegue**-nek!
-
-<img src="img/23_food_detail_segue.png" alt="23" style="width: 50%;"/>
-
-> Helyezzünk el egy `Image View`-t a nézeten! Vegyünk fel kényszereket, amik a pozícióját a képernyő tetejére, képarányát pedig **1:1**-re rögzítik!
-
-<img src="img/24_detail_imageview_constraints.png" alt="24" style="width: 50%;"/>
-
-<img src="img/25_detail_imageview_ratio.png" alt="25" style="width: 50%;"/>
-
-> Tegyünk egy `Label`t a kép alá, rögzítsük a kép alá és a tartalmazó nézet széléhez!
-
-<img src="img/26_detail_label_constraints.png" alt="26" style="width: 50%;"/>
-
-> A `Label` tulajdonságainál növeljük meg a szöveg méretét **22**-re, valamint a sorok számát állítsuk **0**-ra, hogy hosszabb szöveget több sorba tudjon tördelni!
-
-<img src="img/27_detail_label_attributes.png" alt="27" style="width: 50%;"/>
-
-> Hozzunk létre egy új `Cocoa Touch` osztályt `FoodDetailViewController` néven, az ősosztálya legyen a `UIViewController`! Állítsuk be az új nézetvezérlőnk osztályaként! 
-
-<!-- -->
-> Az `Assistant editor` segítségével vegyünk fel `Outlet`eket az `Image View`-ra és a `Label`re!
-
-Szükségünk lesz még egy *property*re, ami a megjelenített `FoodItem`et fogja tárolni. A `viewDidLoad()` metódusban, ennek segítségével tudjuk beállítani a kép és a `Label` tartalmát, valamint a nézet címét.
-
-> Vegyük fel a *property*t! Írjuk felül a `viewDidLoad()` metódus!
-
-```swift
-class FoodDetailViewController: UIViewController {
-    @IBOutlet weak var imageView: UIImageView!
-    @IBOutlet weak var detailLabel: UILabel!
-    
-    var foodItem: FoodItem!
-    
-    override func viewDidLoad() {
-        super.viewDidLoad()
-
-        title = foodItem.title
-        detailLabel.text = foodItem.details
-        imageView.image = UIImage(named: foodItem.imageName)
-    }
-}
-```
-
-Ahhoz, hogy a `foodItem` *property*nek értéke legyen, a navigáció előtt be kell állítanunk a kiválasztott elemet számára.
-
-> Lépjünk vissza a `FoodListViewController` osztályba, és implementáljuk a `prepare(for:sender:)` metódust!
-
-```swift
-override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-    guard segue.identifier == "FoodDetailSegue",
-        let detailVC = segue.destination as? FoodDetailViewController,
-        let cell = sender as? UICollectionViewCell,
-        let indexPath = self.collectionView?.indexPath(for: cell) else {
-            return
-    }
-    
-    detailVC.foodItem = FoodManager.shared.foods[indexPath.row]
-}
-```
-
-> Futtassuk az alkalmazást, és gyönyörködjünk a finom ételek látványában! 🍽
-
-Ha elforgatjuk a kijelzőt, nem látszódik teljesen a kép és a hozzá tartozó szöveg sem. Módosítsuk úgy a nézetet, hogy fekvő módban ezek egymás mellett helyezkedjenek el!
-
-> Töröljük ki a korábban felvett kényszereket a nézeten!
-
-<!-- -->
-> Jelöljük ki a `Label`t, és válasszuk a menüből az `Editor` / `Embed In` / `View` lehetőséget!
-
-<!-- -->
-> Jelöljük ki az `Image View`-t és az így létrehozott `View`-t, majd válasszuk a menüből az `Editor` / `Embed In` / `Stack View`-t!
-
-A `Stack View` sor-, illetve oszlopszinten elrendezett nézetek kezelését egyszerűsíti le. A háttérben létrehozza a szükséges `Auto Layout` kényszereket, a képernyő méretéhez és orientációjához dinamikusan adaptálódik.
-
-> Rögzítsük a `Stack View` két szélét és alját a gyökér nézet megfelelő oldalaihoz, a tetejét pedig a `Safe Area` tetejéhez! Ellenőrizzük a kényszerek megadásánál, hogy azok a megfelelő nézethez legyenek kötve!
-
-<img src="img/29_stackview_constraints.png" alt="29" style="width: 60%;"/>
-
-> A kép arányára ismét vegyünk fel kényszert, a *Multiplier* értéke legyen **1**! 
-
-<!-- -->
-> A `Label`t rögzítsük a tartalmazó nézethez fentről és két oldalról `Standard` távolsággal! (NE adjunk meg értéket a mezőben)
-
-Ha ezzel elkészültünk, nagyjából ugyanott tartunk, mint korábban, viszont a fekvő nézet támogatását egyszerűen megvalósíthatjuk.
-
-> Jelöljük ki a `Stack View`-t, az `Attributes inspector`ban az `Axis` melletti `+` gombra kattintva adjunk hozzá egy `Compact Width` - `Compact Height` variációt! Állítsuk az értékét `Horizontal`ra!
-
-<img src="img/30_stackview_axis.png" alt="30" style="width: 80%;"/>
-
-> Futtassuk az alkalmazást és forgassuk el a szimulátort!
-
-### Új FoodItem hozzáadása
-
-Készítsünk egy nézetet, amin új elemet vehetünk fel az ételeink közé.
-
-> Az `Object library`ből húzzunk egy `Bar Button Item`et a `FoodListViewController`re, a `System Item` attribútumát állítsuk `Add`ra!
-
-<!-- -->
-> Vegyünk fel egy új `View Controller`t, majd ágyazzuk be egy `Navigation Controller`be! (`Editor` / `Embed In` / `Navigation Controller`)
-
-<!-- -->
-> Húzzunk egy **Present Modally** `Segue`-t az új `+` gombról a `Navigation Controller`re!
-
-<img src="img/32_storyboard.png" alt="32"/>
-
-> Az új `View Controller`en állítsuk össze a következő felületet:
-
-<img src="img/33_add_food_screen.png" alt="33" style="width: 50%;"/>
-
-> * Helyezzünk el egy `Image View`-t a nézet tetején, állítsuk be a hattérszínét, valamint a _Content Mode_-ját `Aspect Fill`re, és pipáljuk be a *Clips to Bounds*ot!
-
-> * Alá tegyünk egy `Text Field`et, *Placeholder*nek adjuk meg a **Title** feliratot!
-
-> * A `Text Field` alá vegyünk fel egy `Text View`-t, állítsunk be háttérszínt rajta, tartalomnak pedig adjuk meg a **Description** szöveget!
-
-> * Rögzítsük a nézetek pozícióját kényszerekkel! Az `Image View` képarányára adjunk meg **1**-et!
-
-> * Vegyük fel a két `Bar Button Item`et **Cancel** és **Save** *System Item*mel!
-
-<!-- -->
-> Hozzunk létre egy új, `AddFoodViewController` nevű, `UIViewController`ből származó osztályt! Állítsuk be a `View Controller` osztályaként, majd írjuk felül a tartalmát a következő kóddal!
-
-```swift
-import UIKit
-
-class AddFoodViewController: UIViewController {
-    @IBOutlet weak var imageView: UIImageView!
-    @IBOutlet weak var titleTextField: UITextField!
-    @IBOutlet weak var descriptionTextView: UITextView!
-    
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        
-        let tapGestureRecognizer = UITapGestureRecognizer(target: self, action: #selector(handleImageViewTap(_:)))
-        imageView.isUserInteractionEnabled = true
-        imageView.addGestureRecognizer(tapGestureRecognizer)
-        
-        descriptionTextView.delegate = self
-    }
-    
-    @IBAction func didEndOnExit(_ sender: UITextField) {
-        sender.resignFirstResponder()
-    }
-    
-    @IBAction func textFieldEditingDidBegin(_ sender: UITextField) {
-        UIView.animate(withDuration: 0.25, delay: 0, options: .curveEaseInOut, animations: {
-            self.view.frame = self.view.frame.offsetBy(dx: 0, dy: -100)
-        }, completion: nil)
-    }
-    
-    @IBAction func textFieldEditingDidEnd(_ sender: UITextField) {
-        sender.resignFirstResponder()
-        
-        UIView.animate(withDuration: 0.25, delay: 0, options: .curveEaseInOut, animations: {
-            self.view.frame = self.view.frame.offsetBy(dx: 0, dy: 100)
-        }, completion: nil)
-    }
-    
-    @objc func handleImageViewTap(_ sender: UITapGestureRecognizer) {
-    }
-}
-
-extension AddFoodViewController: UITextViewDelegate {
-    func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
-        if text == "\n" {
-            textView.resignFirstResponder()
-            return false
-        } else {
-            return true
+.toolbar {
+    ToolbarItem(placement: .navigationBarTrailing) {
+        Button{
+            ...
+        } label: {
+            ...
         }
     }
-    
-    func textViewDidBeginEditing(_ textView: UITextView) {
-        UIView.animate(withDuration: 0.25, delay: 0, options: .curveEaseInOut, animations: {
-            self.view.frame = self.view.frame.offsetBy(dx: 0, dy: -210)
-        }, completion: nil)
-    }
-    
-    func textViewDidEndEditing(_ textView: UITextView) {
-        UIView.animate(withDuration: 0.25, delay: 0, options: .curveEaseInOut, animations: {
-            self.view.frame = self.view.frame.offsetBy(dx: 0, dy: 210)
-        }, completion: nil)
-    }
 }
 ```
 
-> Kössük be az `Outlet`eket az _imageView_, _titleTextField_ és _descriptionTextView_ *property*kre!
+> A gomb `label`-je legyen egy plusz jel (`Image(systemName: "plus")`), és a lenyomására a `showingAddPlaceSheet` értéke váltson `true`-ra
 
-<!-- -->
-> Kössük be a `Text Field` *Editing Did Begin* és *Editing Did End* eseményeit a `textFieldEditingDidBegin(_:)` és a `textFieldEditingDidEnd(_:)` metódusokra, továbbá a `didEndOnExit(_:)` metódusra is!
+> Menj vissza a `ContentView.swift`-be, és az első fül ideiglenes `Text`-jét cseréld le a `PlacesListView()`-ra.
 
-Amikor az egyelőre üres képre rákattint a felhasználó, meghívódik egy `Tap Gesture Recognizer`t kezelő metódus az `AddFoodViewController`ben (`handeImageViewTap(_:)`). Itt szeretnénk megjeleníteni egy képkiválasztó rendszer `View Controller`t. 
+### További nézetek
+
+Most elkészítjük a hiányzó képernyőket.
+
+#### PlaceDetailView
+
+> Hozz létre egy új **SwiftUI View** fájlt `PlaceDetailView.swift` néven
+
+> Adj a nézethez egy `place` nevű, `Place` típusú property-t
+
+> Egy `VStack` segítségével jelenítsd meg a kapott `place` ikonját, nevét és leírását
+
+> A `PlacesListView.swift`-ben a `.navigationDestination` módosítóban cseréld le az ideiglenes `Text`-et `PlaceDetailView(place: place)`-re.
+
+#### AddPlaceView
+
+> Hozz létre egy új **SwiftUI View** fájlt `AddPlaceView.swift` néven
+
+Ezen a nézeten lehet majd új helyet felvenni
+
+> Hozz létre `@State` property-ket az űrlap mezőinek (`name`, `description`, `icon`)
+
+> Adj hozzá egy `@Binding var places: [Place]` property-t, hogy a nézet módosítani tudja az eredeti listát
+
+> Adj hozzá egy `@Environment(\.dismiss)` változót a nézet bezárásához
 
 ```swift
-@objc func handleImageViewTap(_ sender: UITapGestureRecognizer) {
-    let pickerController = UIImagePickerController()
-    pickerController.delegate = self
-    pickerController.sourceType = .photoLibrary
-    show(pickerController, sender: nil)
-}
+@Environment(\.dismiss) var dismiss
 ```
 
-> Valósítsuk meg egy `extension`ben a `imagePickerController(_:didFinishPickingMediaWithInfo:)` metódust!
+> A `body` tartamát csomagold be egy `NavigationStack`-be, hogy legyen fejléce
+
+> Hozz léte egy `Form`-ot, amibe helyezz el `TextField`-eket, amiket a helyi `@State` változókhoz kötsz.
 
 ```swift
-extension AddFoodViewController: UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-    func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
-        if let selectedImage = info[UIImagePickerController.InfoKey.originalImage] as? UIImage {
-            imageView.image = selectedImage
+NavigationStack {
+    Form {
+        Section(header: Text("Hely adatai")) {
+            TextField("Hely neve", text: $name)
+            TextField("Leírás", text: $description)
+            TextField("Ikon (emoji)", text: $icon)
         }
-    
-        dismiss(animated: true, completion: nil)
     }
 }
 ```
 
-> Próbáljuk ki az alkalmazást!
-
-A modálisan megjelenített `AddFoodViewController` jelenleg nem zárható be. Ehhez a _Cancel_ és _Save_ eseményekre `1-1` **Unwind** `Segue`-t kell bekötnünk. Vegyünk fel két _akció_ metódust abban a `View Controller`ben, amelyikbe _vissza szeretnénk térni_, azaz jelen esetben a `FoodListViewController`ben.
+> A `Form`-hoz adjunk hozzá egy `.navigationBarItems` modifier-t, amire helyezz el két gombot
 
 ```swift
-@IBAction func addFoodViewControllerDidSave(unwindSegue: UIStoryboardSegue) {}
-
-@IBAction func addFoodViewControllerDidCancel(unwindSegue: UIStoryboardSegue) {}
+.navigationBarItems(
+    leading: Button("Mégse") {
+        ...
+    },
+    trailing: Button("Mentés") {
+        ...
+    }
+)
 ```
 
-> A `Storyboard`on kössük be a *Cancel* és a *Save* gombokat a kis `Exit` jelre és itt válasszuk ki `FoodListViewController` megfelelő metódusait!
+ > A "Mégse" gomb hívja meg a `dismiss()`-t
 
-<img src="img/34_unwind_segues.png" alt="34" style="width: 70%;"/>
+> A "Mentés" gomb hozzon létre egy új `Place`-t, amit adjon hozzá a `places` tömbhöz, majd hívja meg szintén a `dismiss()`-t
 
-Valós alkalmazásban a mentésnél egy hálózati hívással feltöltenénk az adatokat egy szerverre, most a labor keretében azonban csak mentsük el az új elemet a `FoodManager` segítségével.
+> A `PlacesListView.swift`-ben, a `NavigationStack`-en belül adj hozzá egy `.sheet(isPresented: $showingAddPlaceSheet)` modifier-t
 
-> Módosítsuk a `FoodItem` structot úgy, hogy képes legyen kép eltárolására egy Data típusú *property*ben!
+> A `content` blokkba add meg az `AddPlaceView(places: $places)`-t.
 
 ```swift
-import UIKit
+.sheet(isPresented: $showingAddPlaceSheet) {
+    AddPlaceView(places: $places)
+}
+```
 
-struct FoodItem: Codable {
-    
-    let title: String
-    let imageName: String?
-    let details: String
-    let imageData: Data?
-    
-    var image: UIImage? {
-        if let data = imageData {
-            return UIImage(data: data)!
-        }
-        if let name = imageName {
-            return UIImage(named: name)
-        }
-        return nil
+
+#### ProfileView
+
+Végül elkészítjük a második tab tartalmát.
+
+> Hozz létre egy új **SwiftUI View** fájlt `ProfileView.swift` néven
+
+> Építs fel egy egyszerű profilt egy `VStack`-ben egy `Image(systemName: "person.crop.circle.fill")` ikon és néhány `Text` elem segítségével
+
+> A `ContentView.swift`-ben a második tab ideiglenes `Text`-ét cseréld le egy `NavigationStack`-re, ami a `ProfileView()`-t tartalmazza. Ez biztosít egy címsort a profiloldalnak.
+
+> A `ProfileView.swift`-ben adj a nézethez egy `.navigationTitle(...)` modifier-t megfelelő tartalommal.
+
+Ezzel a feladat kész. Futtasd az alkalmazást, és teszteld a működését!
+
+## 2. feladat: BestPlaces <a id="MyWeather"></a>
+
+> Nyisd meg az Xcode-ot és a File > New > Project... menüben válaszd az iOS > App sablont. Nevezzük el az alkalmazást **MyWeather**-nak!
+
+### Regisztráció és a projekt létrehozása
+
+> Regisztrálj egy ingyenes fiókot az **[OpenWeatherMap](https://openweathermap.org/appid)** weboldalon, és generálj egy személyes **API kulcsot**. Ez elengedhetetlen az adatok lekéréséhez.
+
+> Egy böngésző vagy API kliens segítségével ismerkedj meg a `/weather` (aktuális) és `/forecast` (előrejelzés) végpontok **JSON** válaszával. 
+
+Példák:
+1. `https://api.openweathermap.org/data/2.5/weather?q=Budapest&units=metric&appid={APP_ID}`
+2. `https://api.openweathermap.org/data/2.5/forecast?q=Budapest&units=metric&appid={APP_ID}`
+
+> Figyeld meg a struktúrát, a kulcsneveket és az adattípusokat.
+
+> Hozz létre egy új, **SwiftUI** alapú **iOS App** projektet az Xcode-ban.
+
+### Adatmodellek Felépítése
+
+> Hozz létre egy új Swift fájlt, pl. `WeatherModels.swift`. Ebben a fájlban lesznek definiálva a kérésekre kapott válaszokat leíró struct-ok.
+
+> Az elemzett JSON struktúra alapján hozd létre `struct`-okat.    
+> Készíts egy-egy modellt
+> * Az aktuális időjárásra, ami tartalmazza a város `nevét`, a `hőmérsékletet`, a `szelet` és az `időjárás leírását`.
+> * Az előrejelzésre, ami egy listát tartalmaz a jövőbeli adatpontokból.
+
+> Minden létrehozott `struct` feleljen meg a **`Codable`** protokollnak. Ez teszi lehetővé, hogy a `JSONDecoder` automatikusan átalakítsa a hálózati választ a te Swift modelljeiddé.
+
+Egy lehetséges megoldás:
+```swift
+struct CurrentWeatherData: Codable {
+    let name: String
+    let main: Main
+    let weather: [Weather]
+    let wind: Wind
+}
+
+struct Main: Codable {
+    let temp: Double
+    let feels_like: Double
+    let humidity: Int
+}
+
+struct Weather: Codable {
+    let description: String
+    let icon: String
+}
+
+struct Wind: Codable {
+    let speed: Double
+}
+
+struct ForecastData: Codable {
+    let list: [ListItem]
+}
+
+struct ListItem: Codable, Identifiable {
+    var id: Int { dt }
+    let dt: Int
+    let dt_txt: String
+    let main: Main
+    let weather: [Weather]
+}
+
+```
+
+
+### Hálózati Kommunikáció 
+
+> Hozz létre egy `WeatherService.swift` fájlt benne egy `WeatherService` nevű `class`-szal.
+
+> Tedd az osztályodat `Observable`-lé az `@Observable` makróval, hogy a SwiftUI nézetek figyelni tudják a benne történő változásokat. Ne felejts el egy `import`-tal hivatkozni a `SwiftUI` framework-re.
+
+> Hozz létre property-ket a letöltött adatok: **aktuális időjárás**, **előrejelzés**, a **betöltési állapot** (`isLoading`) és az **esetleges hibaüzenetek** (`errorMessage`) tárolására.
+
+> Írj egy-egy `async` függvényt a két funkcióhoz, amik:
+> * Biztonságosan felépítik a teljes URL-t a városnév és az API kulcsod segítségével.
+> * Az `URLSession` segítségével, `async/await` használatával letöltik az adatokat.
+> * A `JSONDecoder` segítségével a kapott JSON-t a korábban létrehozott **`Codable`** modelljeiddé alakítják.
+> * A sikeresen dekódolt adatokat a megfelelő **`@Published`** változókba mentik.
+>  * A teljes folyamatot `do-catch` blokkba ágyazzák a hibakezelés érdekében.
+
+Egy lehetséges kiindulási alap:
+```swift
+func fetchWeather(for city: String)async {
+    guard let url = URL(string: "https://api.openweathermap.org/data/2.5/weather?q=\(city)&appid=\(apiKey)&units=metric")
+    else {
+        return
+    }
+        
+    guard let response = try? await URLSession.shared.data(for: URLRequest(url:url))
+    else {
+        return
+    }
+                
+    do {
+        self.weatherInfo = try JSONDecoder().decode(WeatherInfo.self, from: response.0)
+    }
+    catch(let error) {
+        print("Error decoding: \(error)")
     }
 }
 ```
 
-> **Save** gombbal való visszatéréssel mentsük el a képet!
+### Főképernyő 
+
+> Hozz létre egy `MainWeatherView.swift` nevű SwiftUI View fájlt.
+
+> Hozz létre egy példányt a `WeatherService`-ből **`@State`** property wrapperrel.
+
+> Használj `VStack`, `HStack` és `Spacer` elemeket a dizájn kialakításához. 
+
+> Helyezz el `Text` elemeket az adatok (város, hőmérséklet, stb). 
+
+> Az időjárás ikon megjelenítéséhez használj `AsyncImage` nézetet. 
+
+Példa az `AsyncImage` használatára:
+```swift
+    AsyncImage(url: URL(string: "https://openweathermap.org/img/wn/\(iconName ?? "01d")@2x.png"))
+```
+
+> A nézet logikája kezelje a `WeatherService` állapotait:
+> * Ha az `isLoading` igaz, mutasson egy `ProgressView`-t.
+> * Ha az `errorMessage` nem üres, jelenítse meg a hibát.
+> * Ha az adatok rendelkezésre állnak, mutassa az időjárási információkat.
+
+> Használd a `.task` módosítót a nézeten, hogy automatikusan elindítsd az adatletöltést a képernyő megjelenésekor.
+
+### Keresés
+
+Tegyük interaktívvá az alkalmazást.
+
+> Hozz létre egy új `CitySearchView.swift` SwiftUI View fájlt.
+
+> Adj hozzá egy `TextField`-et a városnév beírásához és egy `Button`-t a keresés elküldéséhez.
+
+Figyelj oda, hogy a Button action-jében az async hívást egy `Task{...}`-on belül valósítsd meg.
+
+> Használj `@Binding`-ot, hogy a kereső nézet frissíteni tudja a fő nézetben tárolt, keresett város nevét.
 
 ```swift
-@IBAction func addFoodViewControllerDidSave(unwindSegue: UIStoryboardSegue) {
-    guard let addFoodVC = unwindSegue.source as? AddFoodViewController,
-        let image = addFoodVC.imageView.image,
-        let imageData = image.jpegData(compressionQuality: 1),
-        let title = addFoodVC.titleTextField.text,
-        let details = addFoodVC.descriptionTextView.text else { return }
+@Binding var currentCity: String
+```
+
+> A fő nézetből egy gombnyomásra jelenítsd meg a kereső nézetet egy `.sheet` módosítóval (felugró lapként).
+
+### Előrejelzés 
+
+Hozzunk létre egy dedikált felületet a részletes adatoknak.
+
+> Hozz létre egy új `ForecastView.swift` SwiftUI View fájlt, aminek a fő nézet adja majd át a letöltött előrejelzési adatokat, amikor a felhasználó odanavigál.
+
+> Használj `List`-et az előrejelzési adatok soronkénti megjelenítéséhez. Minden sor tartalmazza a dátumot, a hőmérsékletet és az ikont.
+
+> Mivel az API 3 órás adatokat ad, írj egy logikát (pl. egy `computed property`-t), ami leegyszerűsíti a listát, és naponta csak egy (pl. a déli) előrejelzést mutat.
+
+Valahogy így:
+```swift
+let forecast: ForecastData
     
-    let foodItem = FoodItem(title: title, imageName: nil, details: details, imageData: imageData)
-    FoodManager.shared.foods.insert(foodItem, at: 0)
+private var dailyForecasts: [ListItem] {
+    forecast.list.filter { $0.dt_txt.contains("12:00:00") }
 }
 ```
 
-> A `FoodItem` módosítása miatt a képek beállításánál használjuk az _image_ *property*t, ahol a fordító emiatt hibát jelez!
 
-A lista frissítését megtehetnénk automatikusan a nézet betöltésével, de most ehelyett valósítsuk meg a **Pull to refresh** funkciót!
+### Végső Összeállítás és Navigáció
 
-> A `FoodListViewController` `viewDidLoad()` metódusában hozzunk létre egy `UIRefreshControl` példányt, állítsuk be a `target`jét! A `loadData()` metódusban szimuláljunk egy hálózati hívást: 1 másodperc után frissítsük a `Collection View` elemeit!
+Fésüld össze az elemeket egy működő egésszé.
+
+> A `MainWeatherView`-t csomagold be egy `NavigationStack`-be, hogy a `NavigationLink` működjön, és a felhasználó átjuthasson az előrejelzés képernyőjére.
 
 ```swift
-override func viewDidLoad() {
-    super.viewDidLoad()
-            
-    collectionView?.refreshControl = UIRefreshControl()
-    collectionView?.refreshControl?.addTarget(self, action: #selector(loadData), for: .valueChanged)
-}
-
-@objc func loadData() {
-    DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-        self.collectionView?.reloadData()
-        self.collectionView?.refreshControl?.endRefreshing()
+NavigationStack{
+    ...
+    if let forecast = weatherService.forecastData {
+        NavigationLink("5 napos előrejelzés") {
+            ForecastView(forecast: forecast)
+        }.buttonStyle(.borderedProminent)
     }
 }
 ```
 
-> Az általunk kiválasztott képek megjelenítéséhez módosítsuk a cellák konfigurálását is a  `FoodListViewController` osztályban.
+> Az alkalmazás központi `App` protocolt megvalósító `@main` fájljában állítsd be, hogy a `MainWeatherView` legyen az induló nézet.
 
-```swift
-override func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-    let cell = collectionView.dequeueReusableCell(withReuseIdentifier: reuseIdentifier, for: indexPath) as! FoodListCell
-    let foodItem = FoodManager.shared.foods[indexPath.row]
+> Futtasd az alkalmazást. Próbálj ki érvényes és érvénytelen városneveket, és ellenőrizd, hogy a betöltési állapot, az adatmegjelenítés, a hibakezelés és a navigáció is a tervek szerint működik-e.
 
-    cell.titleLabel.text = foodItem.title
-    cell.imageView.image = foodItem.image
-
-    return cell
-}
-```
-
-> Teszteljük az alkalmazást!
-
-### Fiók törlése képernyő
-Készítsünk egy új nézetet, amin a felhasználó törölheti a fiókját, és ezzel minden adatát. Ezt a képernyőt SwiftUI segítségével készítjük el, és egy ViewController fogja megjeleníteni.
-
-> Első lépésként hozzuk létre a SwiftUI nézetet! Ehhez hozzunk létre egy új file-t (SwiftUI View) `DeleteAccountView.swift` néven. A `body` tartalmát cseréljük le egy `VStack`-re, amibe tegyünk egy `HStack`-et egy figyelmeztető üzenettel:
-
-```swift
-VStack {
-	HStack {
-		Image(systemName: "externaldrive.fill.badge.exclamationmark")
-			.foregroundColor(.red)
-			.font(.title)
-		Text("The next steps guide you to delete your account.")
-			.foregroundColor(.red)
-	}
-}.padding()
-```
-
-> Ezt követően pakoljunk a `VStack`-be, a figyelmeztető üzenet alá egy kapcsolót:
-
-```swift
-ZStack {
-	RoundedRectangle(cornerRadius: 16.0)
-		.foregroundColor(.gray.opacity(0.1))
-		.frame(height: 60)
-	HStack {
-		Image(systemName: "iphone.gen3.radiowaves.left.and.right")
-			.font(.largeTitle)
-			.frame(width: 50)
-		Spacer()
-		Toggle("Phone advertisement", isOn: $phone)
-	}.padding()
-}
-```
-
-> A kapcsoló állapotát a `phone` változó tartalmazza, vegyük tehát fel:
-
-```@State var phone: Bool = true```
-
-> Helyezzünk el még egy ilyen kapcsolót. A kép `systemName` paramétere legyen "envelope.fill", a szöveg pedig "E-mail advertisement". Továbbá vegyünk fel ezzek a kapcsolóhoz is egy `mail` nevű változót, ami az állapotát tartalmazza!
-
-> A kapcsolók alá helyezzünk el egy tetszőleges, de elég hosszú szöveget ahhoz, hogy ne férjen ki a képernyőre:
-
-```Text("A hosszú szöveget írjuk ide!")```
-
-> Hogy ezt lehessen görgetni, tegyük bele egy `ScrollView`-ba!
-
-Most már csak a nézet aljára kell egy törlés gomb a következő tulajdonságokkal:
-
-- A gomb felirata legyen "Delete account"
-- legyen destruktív (`role` paraméter)
-- Amennyiben valamelyik kapcsoló be van kapcsolva, a gombot ne lehessen megnyomni (`.disabled` modifier)
-- Ha a felhasználó megnyomta, dobjon egy alertet, "Account deleted" felirattal! Legyen egy OK gomb, amivel el lehet tűntetni az alertet!
-- A gomb és a ScrollView közé tegyünk be egy `Spacer`-t!
-
-Ha mindent jól csináltunk, a nézetünk így néz ki:
-
-<img src="img/36_delete_account_view.png" alt="34" style="width: 50%;"/>
-
-Az alert pedig:
-
-<img src="img/37_account_deleted.png" alt="34" style="width: 50%;"/>
-
-
-Most pedig készítsük el a ViewController-t ami megjeleníti az elkészült SwiftUI nézetünket. 
-
-> Ehhez először helyezzünk el a `LoginViewController`-be egy új gombot, a login gomb alá, és adjuk hozzá a megfelelő kényszereket!
-
-<img src="img/35_delete_account_button.png" alt="34" style="width: 30%;"/>
-
-
-> Adjunk egy új UIViewController-t a StoryBoard-ba, majd kössük be a most létrehozott `Delete account...` gombra (show segue). Title-ként adjunk meg `Account Deletion`-t. A neki megfelelő **osztályt is hozzuk létre** `DeleteAccountViewController` néven, és állítsuk be az Identity inspector-ban rá a class property-t.
-
-<img src="img/38_account_deletion_storyboard.png" alt="34" style="width: 100%;"/>
-
-> Ebben az újonnan létrehozott view controllerben szeretnénk megjeleníteni az elkészített SwiftUI nézetünket. Ehhez egy `UIHostingController`-re lesz szükségünk, melynek gyökér nézete a SwiftUI nézet:
-
-```swift
-let hostingController = UIHostingController(rootView: DeleteAccountView())
-```
-
-> Ezt követően hozzá kell adni a nézet hierarchiához a `hostingController`-t:
-
-```swift
-addChild(hostingController)
-view.addSubview(hostingController.view)
-```
-
-> Végül a megfelelő constraint-eket is be kell állítani. Ezt most kódból tesszük meg, ilyenkor fontos a következő property átállítása, különben nem érvényesülnek a constraintek amiket megadunk a nézetnek:
-
-```hostingController.view.translatesAutoresizingMaskIntoConstraints = false```
-
-A feladat tehát a `hostingController` minden oldalát a `view` oldalaihoz rögzíteni. Például a tetejét rögzítő constraint ilyen alakot vesz fel:
-
-```swift
-hostingController.view.topAnchor.constraint(equalTo: view.topAnchor).isActive = true
-```
-
-> Vegyük fel a maradék 3 constraint-et is kódból, majd futtassuk az alkalmazást, és ellenőrizzük.
-
-
-Ha mindent helyesen csináltunk, a SwiftUI nézetünk szépen megjelenik:
-
-<img src="img/39_final_account_deletion.png" alt="34" style="width: 50%;"/>

@@ -205,6 +205,8 @@ Ezzel a feladat kész. Futtasd az alkalmazást, és teszteld a működését!
 
 > Regisztrálj egy ingyenes fiókot az **[OpenWeatherMap](https://openweathermap.org/appid)** weboldalon, és generálj egy személyes **API kulcsot**. Ez elengedhetetlen az adatok lekéréséhez.
 
+> Ha sokáig tartana a regisztráció, használd ezt a kulcsot: c326044b4f02640094e4ada346a3afdb
+
 > Egy böngésző vagy API kliens segítségével ismerkedj meg a `/weather` (aktuális) és `/forecast` (előrejelzés) végpontok **JSON** válaszával. 
 
 Példák:

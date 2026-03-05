@@ -197,7 +197,7 @@ Végül elkészítjük a második tab tartalmát.
 
 Ezzel a feladat kész. Futtasd az alkalmazást, és teszteld a működését!
 
-## 2. feladat: BestPlaces <a id="MyWeather"></a>
+## 2. feladat: MyWeather <a id="MyWeather"></a>
 
 > Nyisd meg az Xcode-ot és a File > New > Project... menüben válaszd az iOS > App sablont. Nevezzük el az alkalmazást **MyWeather**-nak!
 
